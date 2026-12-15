@@ -35,6 +35,7 @@
             --accent: #FF3246;
             --accent-rgb: 255, 50, 70;
             --accent-glow: rgba(var(--accent-rgb), 0.45);
+            --spotlight-color: rgba(255, 255, 255, 0.06);
 
             --radius: 16px;
             --radius-sm: 10px;
@@ -54,6 +55,7 @@
             --text-secondary: #555555;
             --border-color: rgba(0, 0, 0, 0.08);
             --border-hover: rgba(0, 0, 0, 0.2);
+            --spotlight-color: rgba(var(--accent-rgb), 0.06);
         }
 
         * {
@@ -112,6 +114,30 @@
             filter: blur(140px);
         }
 
+        /* ====================
+           FILM GRAIN & SCROLL PROGRESS
+           ==================== */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #ff6b7a);
+            box-shadow: 0 0 10px var(--accent-glow);
+            z-index: 9999;
+            transition: width 0.05s linear;
+        }
+
         .container {
             max-width: 1000px;
             margin: 0 auto;
@@ -124,6 +150,21 @@
         .timeline-item>div,
         main.bento-grid>* {
             min-width: 0;
+        }
+
+        /* ====================
+           SCROLL REVEAL ANIMATION
+           ==================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         /* ====================
@@ -252,6 +293,35 @@
             gap: var(--space-xs);
         }
 
+        .cmd-trigger {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            height: 40px;
+            padding: 0 12px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .cmd-trigger:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+
+        .cmd-trigger kbd {
+            font-family: inherit;
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
         .theme-toggle,
         .menu-toggle {
             background: var(--surface);
@@ -302,7 +372,8 @@
         }
 
         a:focus-visible,
-        button:focus-visible {
+        button:focus-visible,
+        input:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 3px;
         }
@@ -343,12 +414,20 @@
             font-weight: 600;
         }
 
-        .hero-actions {
+        .hero-actions,
+        .contact-actions {
             display: flex;
             flex-wrap: wrap;
             gap: var(--space-sm);
-            justify-content: flex-start;
             align-items: center;
+        }
+
+        .hero-actions {
+            justify-content: flex-start;
+        }
+
+        .contact-actions {
+            justify-content: center;
         }
 
         /* ====================
@@ -358,6 +437,7 @@
             background: var(--text-primary);
             color: var(--bg-color);
             text-decoration: none;
+            border: 1px solid transparent;
             padding: 15px 32px;
             border-radius: 50px;
             font-weight: 600;
@@ -366,6 +446,7 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
+            cursor: pointer;
             position: relative;
             overflow: hidden;
             isolation: isolate;
@@ -492,7 +573,7 @@
         }
 
         /* ====================
-           BENTO GRID
+           BENTO GRID & SPOTLIGHT CARDS
            ==================== */
         .bento-grid {
             display: grid;
@@ -517,6 +598,30 @@
             transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             position: relative;
             overflow: hidden;
+        }
+
+        /* Mouse-tracking spotlight layer */
+        .card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(500px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+                    var(--spotlight-color),
+                    transparent 45%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card:hover::after {
+            opacity: 1;
+        }
+
+        .card>* {
+            position: relative;
+            z-index: 1;
         }
 
         .card:hover {
@@ -608,7 +713,7 @@
             text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
         }
 
-        /* HORIZONTAL ADDRESS CARD */
+        /* HORIZONTAL ADDRESS CARD + LIVE IST CLOCK */
         .address-card {
             background: linear-gradient(135deg, var(--accent) 0%, #cc1b2d 100%);
             color: #ffffff;
@@ -639,6 +744,52 @@
                 0 24px 120px 30px rgba(var(--accent-rgb), 0.4);
         }
 
+        .address-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(8px);
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 8px rgba(74, 222, 128, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+            }
+        }
+
         .address-card-content {
             position: relative;
             z-index: 2;
@@ -646,12 +797,12 @@
         }
 
         .address-card .card-label {
-            color: rgba(255, 255, 255, 0.75);
+            color: rgba(255, 255, 255, 0.8);
             margin-bottom: 8px;
             font-family: 'Space Grotesk', sans-serif;
             font-size: 0.8rem;
             font-weight: 600;
-            letter-spacing: 0.2em;
+            letter-spacing: 0.18em;
             text-transform: uppercase;
         }
 
@@ -665,18 +816,23 @@
             margin: 0;
         }
 
+        .live-time {
+            margin-top: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.88);
+            letter-spacing: 0.04em;
+        }
+
         .address-card svg {
             width: 36px;
             height: 36px;
-            margin-bottom: 24px;
             fill: none;
             stroke: #ffffff;
             stroke-width: 1.5;
             stroke-linecap: round;
             stroke-linejoin: round;
             opacity: 0.9;
-            position: relative;
-            z-index: 2;
         }
 
         /* ====================
@@ -872,6 +1028,121 @@
         }
 
         /* ====================
+           COMMAND PALETTE (CTRL+K)
+           ==================== */
+        .cmd-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 14vh;
+            z-index: 10000;
+        }
+
+        .cmd-backdrop.open {
+            display: flex;
+        }
+
+        .cmd-modal {
+            width: min(560px, 92vw);
+            background: var(--surface);
+            border: 1px solid var(--border-hover);
+            border-radius: var(--radius);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .cmd-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cmd-input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .cmd-input-wrap kbd {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 3px 7px;
+        }
+
+        .cmd-list {
+            list-style: none;
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .cmd-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .cmd-item.active,
+        .cmd-item:hover {
+            background: rgba(var(--accent-rgb), 0.14);
+            color: var(--text-primary);
+        }
+
+        .cmd-item span.cmd-hint {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ====================
+           TOAST NOTIFICATION
+           ==================== */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 1px solid var(--accent);
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 20px var(--accent-glow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 10001;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ====================
            MEDIA QUERIES
            ==================== */
         @media (max-width: 900px) {
@@ -927,6 +1198,10 @@
             .card {
                 padding: var(--space-md);
             }
+
+            .cmd-trigger {
+                display: none;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -939,11 +1214,20 @@
                 transition-duration: 0.01ms !important;
                 scroll-behavior: auto !important;
             }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
         }
     </style>
 </head>
 
 <body>
+
+    <!-- Film grain overlay & top scroll progress bar -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
     <div class="container">
 
@@ -958,6 +1242,9 @@
                 <a href="#contact">Contact</a>
             </div>
             <div class="nav-controls">
+                <button class="cmd-trigger" id="cmdTrigger" aria-label="Open command palette">
+                    <kbd>Ctrl K</kbd>
+                </button>
                 <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">
                     <svg class="dark-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -986,7 +1273,7 @@
 
         <!-- HERO -->
         <header class="hero">
-            <h1>Building<br><span class="italic-style">logic-driven</span><br>interfaces & systems.</h1>
+            <h1>Building<br><span class="italic-style">logic-driven</span><br>interfaces &amp; systems.</h1>
             <p class="hero-lead">Hi, I'm <strong>Anup Narayan Ojha</strong> — a CSE (AI &amp; DS) undergraduate. I merge
                 <strong>UI/UX design</strong> with <strong>Full-Stack &amp; Mobile Engineering</strong> to build
                 scalable, user-centric products.</p>
@@ -1034,8 +1321,7 @@
             </h2>
             <main class="bento-grid">
 
-                <!-- OPTIONAL: Remove this EventCraft card if you prefer not to list it -->
-                <div class="card col-2">
+                <div class="card col-2 reveal">
                     <div class="project-tag">Full-stack · React · Node.js · PostgreSQL</div>
                     <h3>EventCraft</h3>
                     <p class="project-desc">A production event ticket booking platform featuring PostgreSQL row-level
@@ -1045,17 +1331,17 @@
                         aria-label="Open EventCraft live demo">↗</a>
                 </div>
 
-                <div class="card col-2">
+                <div class="card col-2 reveal">
                     <div class="project-tag">UI/UX · Figma · Design System</div>
                     <h3>Mausam 2.0</h3>
                     <p class="project-desc">A complete UX audit and monochrome dark-mode redesign of India's IMD weather
                         app—simplifying a 16-item hidden drawer into a streamlined 4-tab navigation with a scalable
                         design system.</p>
-                    <a href="https://www.behance.net/gallery/259608715/Mausam-20-IMD-Weather-App-UX-Redesign" target="_blank" rel="noopener" class="icon-link"
+                    <a href="https://behance.net/mausam-2.0" target="_blank" rel="noopener" class="icon-link"
                         aria-label="View Mausam 2.0 case study on Behance">↗</a>
                 </div>
 
-                <div class="card col-2">
+                <div class="card col-2 reveal">
                     <div class="project-tag">Node.js · Express · PostgreSQL</div>
                     <h3>ThoughtStream</h3>
                     <p class="project-desc">A full-stack social discussion platform with RESTful APIs, relational
@@ -1064,7 +1350,7 @@
                         class="icon-link" aria-label="View ThoughtStream repository">↗</a>
                 </div>
 
-                <div class="card col-2">
+                <div class="card col-2 reveal">
                     <div class="project-tag">AI &amp; DS · Android · 1st Place Hackathon</div>
                     <h3>Cure-Cub</h3>
                     <p class="project-desc">Award-winning AI mental wellness Android app featuring a personal journal,
@@ -1073,7 +1359,7 @@
                         class="icon-link" aria-label="View Cure-Cub repository">↗</a>
                 </div>
 
-                <div class="card col-2 row-2">
+                <div class="card col-2 row-2 reveal">
                     <h3 class="card-label">Tech Stack</h3>
                     <div class="tech-stack">
                         <i class="devicon-figma-plain colored" title="Figma"></i>
@@ -1096,7 +1382,7 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card reveal">
                     <div class="project-tag">Flutter · Dart · Hive</div>
                     <h3>Locomind</h3>
                     <p class="project-desc">Location-based smart alarm and weather assistant with geofenced full-screen
@@ -1105,7 +1391,7 @@
                         class="icon-link" aria-label="View Locomind repository">↗</a>
                 </div>
 
-                <div class="card">
+                <div class="card reveal">
                     <div class="project-tag">Mobile · Dart</div>
                     <h3>Mantra Jaap App</h3>
                     <p class="project-desc">A dedicated habit-tracking mobile app designed with intuitive UI/UX for a
@@ -1114,15 +1400,18 @@
                         rel="noopener" class="icon-link" aria-label="View Mantra Jaap Tracker App">↗</a>
                 </div>
 
-                <!-- HORIZONTAL ADDRESS CARD -->
-                <div class="card col-2 address-card">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
+                <!-- HORIZONTAL ADDRESS CARD WITH LIVE IST CLOCK -->
+                <div class="card col-2 address-card reveal">
+                    <div class="address-top">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
                     <div class="address-card-content">
                         <div class="card-label">Current Base</div>
                         <h3>Udaipur, Rajasthan<br>India</h3>
+                        <div class="live-time" id="istClock">Loading IST...</div>
                     </div>
                 </div>
 
@@ -1136,19 +1425,19 @@
                 Achievements
             </h2>
             <div class="achievements-grid">
-                <div class="card">
+                <div class="card reveal">
                     <div class="achievement-num">$200 Prize</div>
                     <h3>WorldQuant Global Competition</h3>
                     <p class="project-desc">Awarded a $200 cash prize among 16,000+ global participants for developing
                         high-performing predictive alpha models.</p>
                 </div>
-                <div class="card">
+                <div class="card reveal">
                     <div class="achievement-num">1st Place</div>
                     <h3>Hackathon Winner</h3>
                     <p class="project-desc">Secured 1st place in a competitive hackathon by rapidly designing,
                         prototyping, and shipping Cure-Cub.</p>
                 </div>
-                <div class="card">
+                <div class="card reveal">
                     <div class="achievement-num">140+ DSA</div>
                     <h3>LeetCode Problem Solving</h3>
                     <p class="project-desc">Solved 140+ Data Structures &amp; Algorithms problems with 120+ active days
@@ -1165,7 +1454,7 @@
             </h2>
             <div class="timeline-container">
 
-                <div class="timeline-item">
+                <div class="timeline-item reveal">
                     <div class="timeline-date">Sep 2024 — Present</div>
                     <div>
                         <h3>Lead Graphics Coordinator <span class="badge">Full-time</span></h3>
@@ -1187,7 +1476,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item reveal">
                     <div class="timeline-date">Apr 2025 — Feb 2026</div>
                     <div>
                         <h3>Research Consultant <span class="badge">Part-time · Remote</span></h3>
@@ -1202,7 +1491,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item reveal">
                     <div class="timeline-date">Aug 2025 — Oct 2025</div>
                     <div>
                         <h3>UI Designer <span class="badge">Full-time · On-site</span></h3>
@@ -1227,7 +1516,7 @@
             </h2>
             <div class="timeline-container">
 
-                <div class="timeline-item">
+                <div class="timeline-item reveal">
                     <div class="timeline-date">Sep 2023 — Apr 2027</div>
                     <div>
                         <h3>College of Technology and Engineering (CTAE)</h3>
@@ -1244,7 +1533,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item reveal">
                     <div class="timeline-date">Jun 2021 — Mar 2023</div>
                     <div>
                         <h3>Dharichhana Kunwari (D.K.) College, Dumraon</h3>
@@ -1259,7 +1548,7 @@
                     </div>
                 </div>
 
-                <div class="timeline-item">
+                <div class="timeline-item reveal">
                     <div class="timeline-date">Apr 2013 — Mar 2021</div>
                     <div>
                         <h3>DAV Public School, Dumraon</h3>
@@ -1282,11 +1571,14 @@
             <h2 class="section-title" style="border:none; margin-bottom: var(--space-lg);">
                 <span class="section-eyebrow">Get in touch</span>
             </h2>
-            <div class="contact-card">
+            <div class="contact-card reveal">
                 <h2>Let's build something <span>impactful.</span></h2>
                 <p>Open to Software Engineering and UI/UX design roles, internships and freelance projects. Have an idea
                     or a role in mind? I'd love to hear about it.</p>
-                <a href="mailto:anuplynn88@gmail.com" class="btn"><span>Say hello →</span></a>
+                <div class="contact-actions">
+                    <a href="mailto:anuplynn88@gmail.com" class="btn"><span>Say hello →</span></a>
+                    <button type="button" class="btn btn-outline" id="copyEmailBtn"><span>Copy email</span></button>
+                </div>
 
                 <div class="socials">
                     <a href="https://www.linkedin.com/in/anupnarayanojha/" target="_blank" rel="noopener"
@@ -1328,38 +1620,206 @@
             </div>
         </section>
 
-        <footer>© <span id="year"></span> Anup Narayan Ojha — Designed &amp; built with care.</footer>
+        <footer>© <span id="year"></span> Anup Narayan Ojha — Designed &amp; built with care. Press <strong>Ctrl + K</strong> to navigate.</footer>
 
     </div>
 
+    <!-- COMMAND PALETTE MODAL -->
+    <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="cmd-modal">
+            <div class="cmd-input-wrap">
+                <input type="text" id="cmdInput" placeholder="Type a command or jump to section..." autocomplete="off">
+                <kbd>ESC</kbd>
+            </div>
+            <ul class="cmd-list" id="cmdList"></ul>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
     <script>
         (function () {
+            const body = document.body;
             const toggleBtn = document.getElementById('themeToggle');
             const menuBtn = document.getElementById('menuToggle');
             const navLinks = document.getElementById('navLinks');
-            const body = document.body;
+            const toastEl = document.getElementById('toast');
+            const EMAIL = 'anuplynn88@gmail.com';
+
+            // 1. Theme toggle
             const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
             const savedTheme = localStorage.getItem('theme');
-
             if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
                 body.classList.add('light-mode');
             }
-
-            toggleBtn.addEventListener('click', () => {
+            function toggleTheme() {
                 body.classList.toggle('light-mode');
                 localStorage.setItem('theme', body.classList.contains('light-mode') ? 'light' : 'dark');
-            });
+            }
+            toggleBtn.addEventListener('click', toggleTheme);
 
+            // 2. Mobile menu
             menuBtn.addEventListener('click', () => {
                 const isOpen = navLinks.classList.toggle('open');
                 menuBtn.setAttribute('aria-expanded', isOpen);
             });
-
             navLinks.querySelectorAll('a').forEach(link => {
                 link.addEventListener('click', () => {
                     navLinks.classList.remove('open');
                     menuBtn.setAttribute('aria-expanded', 'false');
                 });
+            });
+
+            // 3. Toast helper & Copy Email
+            let toastTimer;
+            function showToast(message) {
+                toastEl.textContent = message;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+            }
+
+            async function copyEmail() {
+                try {
+                    await navigator.clipboard.writeText(EMAIL);
+                    showToast(`Copied ${EMAIL}`);
+                } catch {
+                    showToast(EMAIL);
+                }
+            }
+            document.getElementById('copyEmailBtn').addEventListener('click', copyEmail);
+
+            // 4. Top scroll progress bar
+            const progressBar = document.getElementById('scrollProgress');
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                progressBar.style.width = `${pct}%`;
+            }, { passive: true });
+
+            // 5. Mouse-tracking spotlight on cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                });
+            });
+
+            // 6. Live IST Clock
+            const clockEl = document.getElementById('istClock');
+            const istFormatter = new Intl.DateTimeFormat('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+            function updateClock() {
+                clockEl.textContent = `${istFormatter.format(new Date())} IST`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // 7. Staggered Scroll Reveals (IntersectionObserver)
+            const revealEls = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, idx) => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.transitionDelay = `${(idx % 4) * 60}ms`;
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            revealEls.forEach(el => observer.observe(el));
+
+            // 8. Command Palette (Ctrl+K / Cmd+K)
+            const cmdBackdrop = document.getElementById('cmdBackdrop');
+            const cmdInput = document.getElementById('cmdInput');
+            const cmdList = document.getElementById('cmdList');
+            const cmdTrigger = document.getElementById('cmdTrigger');
+
+            const commands = [
+                { label: 'Jump to Projects & Stack', hint: '#work', action: () => location.hash = '#work' },
+                { label: 'Jump to Achievements', hint: '#achievements', action: () => location.hash = '#achievements' },
+                { label: 'Jump to Experience', hint: '#experience', action: () => location.hash = '#experience' },
+                { label: 'Jump to Education', hint: '#education', action: () => location.hash = '#education' },
+                { label: 'Jump to Contact', hint: '#contact', action: () => location.hash = '#contact' },
+                { label: 'Copy Email Address', hint: EMAIL, action: copyEmail },
+                { label: 'Toggle Dark / Light Theme', hint: 'Theme', action: toggleTheme },
+                { label: 'Open GitHub Profile', hint: 'External', action: () => window.open('https://github.com/DarkCoder03', '_blank', 'noopener') },
+                { label: 'Open Behance Portfolio', hint: 'External', action: () => window.open('https://www.behance.net/anupnarayanojha', '_blank', 'noopener') },
+                { label: 'Open LinkedIn Profile', hint: 'External', action: () => window.open('https://www.linkedin.com/in/anupnarayanojha/', '_blank', 'noopener') }
+            ];
+
+            let filtered = [...commands];
+            let activeIdx = 0;
+
+            function renderCommands() {
+                cmdList.innerHTML = '';
+                filtered.forEach((cmd, idx) => {
+                    const li = document.createElement('li');
+                    li.className = `cmd-item${idx === activeIdx ? ' active' : ''}`;
+                    li.innerHTML = `<span>${cmd.label}</span><span class="cmd-hint">${cmd.hint}</span>`;
+                    li.addEventListener('click', () => {
+                        cmd.action();
+                        closePalette();
+                    });
+                    cmdList.appendChild(li);
+                });
+            }
+
+            function openPalette() {
+                cmdBackdrop.classList.add('open');
+                cmdInput.value = '';
+                filtered = [...commands];
+                activeIdx = 0;
+                renderCommands();
+                cmdInput.focus();
+            }
+
+            function closePalette() {
+                cmdBackdrop.classList.remove('open');
+            }
+
+            cmdTrigger.addEventListener('click', openPalette);
+            cmdBackdrop.addEventListener('click', e => {
+                if (e.target === cmdBackdrop) closePalette();
+            });
+
+            cmdInput.addEventListener('input', () => {
+                const q = cmdInput.value.trim().toLowerCase();
+                filtered = commands.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+                activeIdx = 0;
+                renderCommands();
+            });
+
+            document.addEventListener('keydown', e => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    cmdBackdrop.classList.contains('open') ? closePalette() : openPalette();
+                    return;
+                }
+                if (!cmdBackdrop.classList.contains('open')) return;
+
+                if (e.key === 'Escape') {
+                    closePalette();
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIdx = (activeIdx + 1) % Math.max(filtered.length, 1);
+                    renderCommands();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIdx = (activeIdx - 1 + Math.max(filtered.length, 1)) % Math.max(filtered.length, 1);
+                    renderCommands();
+                } else if (e.key === 'Enter' && filtered[activeIdx]) {
+                    e.preventDefault();
+                    filtered[activeIdx].action();
+                    closePalette();
+                }
             });
 
             document.getElementById('year').textContent = new Date().getFullYear();
