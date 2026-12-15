@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://anupnarayan.me/" />
     <meta name="description"
-        content="Anup Narayan Ojha — Portfolio of a Software Engineer & UI/UX Designer. Focusing on C++, DSA, and logic-driven products. BTech in AI from CTAE, former student of DK College Dumraon.">
-    <!-- Title updated: Software Engineer first -->
+        content="Anup Narayan Ojha — Portfolio of a Software Engineer & UI/UX Designer. Focusing on full-stack development, Flutter, C++, DSA, and design systems. B.Tech in CSE (AI & DS) from CTAE.">
     <title>Anup Narayan Ojha | Software Engineer & UI/UX Designer</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +21,7 @@
 
     <style>
         /* ====================
-           CORE VARIABLES (Consistent Colors)
+           CORE VARIABLES
            ==================== */
         :root {
             --bg-color: #050505;
@@ -33,7 +32,6 @@
             --border-color: rgba(255, 255, 255, 0.1);
             --border-hover: rgba(255, 255, 255, 0.25);
 
-            /* Unified Primary Color */
             --accent: #FF3246;
             --accent-rgb: 255, 50, 70;
             --accent-glow: rgba(var(--accent-rgb), 0.45);
@@ -147,7 +145,7 @@
             margin: 100px 0 var(--space-lg);
             padding-bottom: var(--space-sm);
             border-bottom: 1px solid var(--border-color);
-            scroll-margin-top: var(--space-lg);
+            scroll-margin-top: 100px;
         }
 
         .section-eyebrow {
@@ -206,15 +204,16 @@
             border-radius: 50px;
             border: 1px solid var(--border-color);
             margin-bottom: var(--space-lg);
-            background: rgba(17, 17, 17, 0.5);
+            background: rgba(17, 17, 17, 0.55);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
             font-family: 'Inter', sans-serif;
+            flex-wrap: wrap;
         }
 
         body.light-mode nav {
-            background: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.65);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
         }
 
@@ -243,7 +242,6 @@
             transition: color 0.2s ease;
         }
 
-        /* CHANGE 3: nav link hover now uses the primary accent */
         .nav-links a:hover {
             color: var(--accent);
         }
@@ -251,10 +249,11 @@
         .nav-controls {
             display: flex;
             align-items: center;
-            gap: var(--space-sm);
+            gap: var(--space-xs);
         }
 
-        .theme-toggle {
+        .theme-toggle,
+        .menu-toggle {
             background: var(--surface);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
@@ -268,14 +267,19 @@
             flex-shrink: 0;
         }
 
-        /* CHANGE 3: theme toggle hover uses accent border + accent icon + subtle glow */
-        .theme-toggle:hover {
+        .menu-toggle {
+            display: none;
+        }
+
+        .theme-toggle:hover,
+        .menu-toggle:hover {
             border-color: var(--accent);
             color: var(--accent);
             box-shadow: 0 0 20px var(--accent-glow);
         }
 
-        .theme-toggle svg {
+        .theme-toggle svg,
+        .menu-toggle svg {
             width: 18px;
             height: 18px;
             fill: none;
@@ -329,7 +333,7 @@
 
         .hero-lead {
             font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
-            max-width: 52ch;
+            max-width: 54ch;
             margin: 0 0 var(--space-lg);
             color: var(--text-secondary);
         }
@@ -349,7 +353,6 @@
 
         /* ====================
            BUTTONS
-           Fixed: WhatsApp-style circular fill animation
            ==================== */
         .btn {
             background: var(--text-primary);
@@ -363,7 +366,6 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            /* Fill animation setup */
             position: relative;
             overflow: hidden;
             isolation: isolate;
@@ -371,13 +373,11 @@
             transition: transform 0.2s ease, color 0.3s ease, border-color 0.3s ease;
         }
 
-        /* Keep the label above the expanding fill */
-        .btn > * {
+        .btn>* {
             position: relative;
             z-index: 2;
         }
 
-        /* The growing circle, anchored perfectly at the bottom center */
         .btn::before {
             content: '';
             position: absolute;
@@ -385,12 +385,10 @@
             bottom: 0;
             width: 300%;
             aspect-ratio: 1 / 1;
-            /* Center the geometric center of the circle exactly on the bottom edge */
             transform: translate(-50%, 50%) scale(0);
             border-radius: 50%;
             background: var(--accent);
             z-index: -1;
-            /* Updated transition duration and timing function */
             transition: transform 0.8s ease-in-out;
         }
 
@@ -401,11 +399,9 @@
         }
 
         .btn:hover::before {
-            /* Expands uniformly from the bottom center to cover everything */
             transform: translate(-50%, 50%) scale(1);
         }
 
-        /* Secondary Button Style */
         .btn-outline {
             background: transparent;
             color: var(--text-primary);
@@ -421,7 +417,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: flex-start;
-            gap: clamp(24px, 6vw, 64px);
+            gap: clamp(24px, 5vw, 56px);
             margin-top: var(--space-lg);
             padding-top: var(--space-lg);
             border-top: 1px solid var(--border-color);
@@ -505,6 +501,12 @@
             grid-auto-rows: minmax(200px, auto);
         }
 
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-sm);
+        }
+
         .card {
             background: var(--surface);
             border-radius: var(--radius);
@@ -549,10 +551,19 @@
         }
 
         .project-desc {
-            font-size: 1rem;
+            font-size: 0.98rem;
+            margin-bottom: var(--space-sm);
         }
 
-        /* CHANGE 3: arrow buttons start neutral, animate to accent on hover */
+        .achievement-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1.1;
+            margin-bottom: var(--space-xs);
+        }
+
         .icon-link {
             width: 48px;
             height: 48px;
@@ -568,13 +579,12 @@
             transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        /* CHANGE 2 + 3: accent fill + heavy blurred accent glow on hover */
         .icon-link:hover {
             background: var(--accent);
             color: #fff;
             transform: scale(1.1) rotate(45deg);
             box-shadow: 0 0 45px 8px var(--accent-glow),
-                        0 0 90px 18px rgba(var(--accent-rgb), 0.35);
+                0 0 90px 18px rgba(var(--accent-rgb), 0.35);
         }
 
         .tech-stack {
@@ -585,10 +595,10 @@
         }
 
         .tech-stack i {
-            font-size: 2.8rem;
+            font-size: 2.6rem;
             cursor: pointer;
             transition: transform 0.2s ease, filter 0.2s ease;
-            filter: grayscale(100%) opacity(0.4);
+            filter: grayscale(100%) opacity(0.45);
         }
 
         .tech-stack i:hover {
@@ -623,11 +633,10 @@
             pointer-events: none;
         }
 
-        /* CHANGE 2: rich, deeply blurred accent glow on the address card */
         .address-card:hover {
             transform: translateY(-6px);
             box-shadow: 0 0 60px 10px var(--accent-glow),
-                        0 24px 120px 30px rgba(var(--accent-rgb), 0.4);
+                0 24px 120px 30px rgba(var(--accent-rgb), 0.4);
         }
 
         .address-card-content {
@@ -870,14 +879,37 @@
                 grid-template-columns: repeat(2, 1fr);
             }
 
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+
             .timeline-item {
                 grid-template-columns: 1fr;
                 gap: var(--space-sm);
                 padding: var(--space-md);
             }
 
+            nav {
+                border-radius: 24px;
+            }
+
+            .menu-toggle {
+                display: grid;
+            }
+
             .nav-links {
                 display: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px 4px 8px;
+                margin: 0;
+                border-top: 1px solid var(--border-color);
+                order: 3;
+            }
+
+            .nav-links.open {
+                display: flex;
             }
         }
 
@@ -918,8 +950,9 @@
         <!-- NAVBAR -->
         <nav>
             <div class="logo">Anup<span class="dot">.</span></div>
-            <div class="nav-links">
+            <div class="nav-links" id="navLinks">
                 <a href="#work">Work</a>
+                <a href="#achievements">Achievements</a>
                 <a href="#experience">Experience</a>
                 <a href="#education">Education</a>
                 <a href="#contact">Contact</a>
@@ -941,18 +974,24 @@
                         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                     </svg>
                 </button>
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <line x1="3" y1="7" x2="21" y2="7"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="17" x2="21" y2="17"></line>
+                    </svg>
+                </button>
             </div>
         </nav>
 
         <!-- HERO -->
         <header class="hero">
             <h1>Building<br><span class="italic-style">logic-driven</span><br>interfaces & systems.</h1>
-            <p class="hero-lead">Hi, I'm <strong>Anup Narayan Ojha</strong> — an AI & DS student. I merge <strong>UI/UX
-                    design</strong> with robust <strong>Software Engineering (C++, DSA)</strong> to build scalable,
-                user-centric applications.</p>
+            <p class="hero-lead">Hi, I'm <strong>Anup Narayan Ojha</strong> — a CSE (AI &amp; DS) undergraduate. I merge
+                <strong>UI/UX design</strong> with <strong>Full-Stack &amp; Mobile Engineering</strong> to build
+                scalable, user-centric products.</p>
             <div class="hero-actions">
                 <a href="#work" class="btn"><span>View my work →</span></a>
-                <!-- Added Outline Contact Button -->
                 <a href="#contact" class="btn btn-outline"><span>Contact me</span></a>
             </div>
 
@@ -960,6 +999,14 @@
                 <div class="hero-stat">
                     <div class="num">3+</div>
                     <div class="lbl">Years designing</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">600+</div>
+                    <div class="lbl">Alpha models backtested</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num">140+</div>
+                    <div class="lbl">DSA problems solved</div>
                 </div>
                 <div class="hero-stat">
                     <div class="num">10+</div>
@@ -971,11 +1018,11 @@
         <!-- CAPABILITIES MARQUEE -->
         <div class="marquee" aria-hidden="true">
             <div class="marquee-track">
-                <span>UI Design</span><span>Software Engineering</span><span>C++</span><span>Figma</span><span>Data
-                    Structures & Algorithms</span><span>PostgreSQL</span><span>Python</span>
+                <span>UI/UX Design</span><span>Full-Stack Engineering</span><span>Flutter</span><span>Node.js</span><span>Design
+                    Systems</span><span>C++ &amp; DSA</span><span>PostgreSQL</span><span>Figma</span>
                 <!-- duplicate for seamless loop -->
-                <span>UI Design</span><span>Software Engineering</span><span>C++</span><span>Figma</span><span>Data
-                    Structures & Algorithms</span><span>PostgreSQL</span><span>Python</span>
+                <span>UI/UX Design</span><span>Full-Stack Engineering</span><span>Flutter</span><span>Node.js</span><span>Design
+                    Systems</span><span>C++ &amp; DSA</span><span>PostgreSQL</span><span>Figma</span>
             </div>
         </div>
 
@@ -987,23 +1034,43 @@
             </h2>
             <main class="bento-grid">
 
+                <!-- OPTIONAL: Remove this EventCraft card if you prefer not to list it -->
                 <div class="card col-2">
-                    <div class="project-tag">Full-stack · EJS</div>
-                    <h3>ThoughtStream</h3>
-                    <p class="project-desc">A social web platform for thought sharing. Built as a full-stack
-                        microblogging site, it leverages structured databases and custom APIs for smooth, real-time user
-                        interaction.</p>
-                    <a href="https://github.com/DarkCoder03/ThoughtStream#readme" class="icon-link"
-                        aria-label="View ThoughtStream repository">↗</a>
+                    <div class="project-tag">Full-stack · React · Node.js · PostgreSQL</div>
+                    <h3>EventCraft</h3>
+                    <p class="project-desc">A production event ticket booking platform featuring PostgreSQL row-level
+                        locking, idempotent booking retries, client-side QR ticket generation, and 24/24 passing
+                        integration tests.</p>
+                    <a href="https://eventcraft-anup.vercel.app" target="_blank" rel="noopener" class="icon-link"
+                        aria-label="Open EventCraft live demo">↗</a>
                 </div>
 
                 <div class="card col-2">
-                    <div class="project-tag">AI &amp; DS · Kotlin</div>
+                    <div class="project-tag">UI/UX · Figma · Design System</div>
+                    <h3>Mausam 2.0</h3>
+                    <p class="project-desc">A complete UX audit and monochrome dark-mode redesign of India's IMD weather
+                        app—simplifying a 16-item hidden drawer into a streamlined 4-tab navigation with a scalable
+                        design system.</p>
+                    <a href="https://www.behance.net/gallery/259608715/Mausam-20-IMD-Weather-App-UX-Redesign" target="_blank" rel="noopener" class="icon-link"
+                        aria-label="View Mausam 2.0 case study on Behance">↗</a>
+                </div>
+
+                <div class="card col-2">
+                    <div class="project-tag">Node.js · Express · PostgreSQL</div>
+                    <h3>ThoughtStream</h3>
+                    <p class="project-desc">A full-stack social discussion platform with RESTful APIs, relational
+                        PostgreSQL schemas, live like counters, nested threaded replies, and server-side validation.</p>
+                    <a href="https://github.com/DarkCoder03/ThoughtStream#readme" target="_blank" rel="noopener"
+                        class="icon-link" aria-label="View ThoughtStream repository">↗</a>
+                </div>
+
+                <div class="card col-2">
+                    <div class="project-tag">AI &amp; DS · Android · 1st Place Hackathon</div>
                     <h3>Cure-Cub</h3>
-                    <p class="project-desc">An AI-based mental health Android application. Integrates intelligent data
-                        models into a clean, accessible mobile interface to provide seamless user support.</p>
-                    <a href="https://github.com/aniketmishr/cure-cub#readme" class="icon-link"
-                        aria-label="View Cure-Cub repository">↗</a>
+                    <p class="project-desc">Award-winning AI mental wellness Android app featuring a personal journal,
+                        mood-booster mini-games, and curated relaxation resources wrapped in a calming mobile UI.</p>
+                    <a href="https://github.com/aniketmishr/cure-cub#readme" target="_blank" rel="noopener"
+                        class="icon-link" aria-label="View Cure-Cub repository">↗</a>
                 </div>
 
                 <div class="card col-2 row-2">
@@ -1011,40 +1078,40 @@
                     <div class="tech-stack">
                         <i class="devicon-figma-plain colored" title="Figma"></i>
                         <i class="devicon-cplusplus-plain colored" title="C++"></i>
-                        <i class="devicon-python-plain colored" title="Python"></i>
-                        <i class="devicon-postgresql-plain colored" title="PostgreSQL"></i>
-                        <i class="devicon-linux-plain colored" title="Linux"></i>
-                        <i class="devicon-git-plain colored" title="Git"></i>
-                        <i class="devicon-github-original colored" title="GitHub"></i>
-                        <i class="devicon-ubuntu-plain colored" title="Ubuntu"></i>
-                        <i class="devicon-bash-plain colored" title="CLI / Bash"></i>
-                        <i class="devicon-vscode-plain colored" title="VS Code"></i>
-                        <i class="devicon-androidstudio-plain colored" title="Android Studio"></i>
-                        <i class="devicon-windows8-original colored" title="Windows"></i>
-                        <i class="devicon-azure-plain colored" title="Azure"></i>
-                        <i class="devicon-canva-original colored" title="Canva"></i>
                         <i class="devicon-javascript-plain colored" title="JavaScript"></i>
+                        <i class="devicon-react-original colored" title="React"></i>
+                        <i class="devicon-nodejs-plain colored" title="Node.js"></i>
+                        <i class="devicon-express-original" title="Express.js"></i>
+                        <i class="devicon-flutter-plain colored" title="Flutter"></i>
+                        <i class="devicon-dart-plain colored" title="Dart"></i>
+                        <i class="devicon-postgresql-plain colored" title="PostgreSQL"></i>
+                        <i class="devicon-supabase-plain colored" title="Supabase"></i>
+                        <i class="devicon-firebase-plain colored" title="Firebase"></i>
+                        <i class="devicon-python-plain colored" title="Python"></i>
                         <i class="devicon-html5-plain colored" title="HTML5"></i>
                         <i class="devicon-css3-plain colored" title="CSS3"></i>
+                        <i class="devicon-git-plain colored" title="Git"></i>
+                        <i class="devicon-github-original" title="GitHub"></i>
+                        <i class="devicon-linux-plain colored" title="Linux"></i>
                     </div>
+                </div>
+
+                <div class="card">
+                    <div class="project-tag">Flutter · Dart · Hive</div>
+                    <h3>Locomind</h3>
+                    <p class="project-desc">Location-based smart alarm and weather assistant with geofenced full-screen
+                        alarms, offline Hive caching, and a custom Glassmorphism UI.</p>
+                    <a href="https://github.com/DarkCoder03/locomind#readme" target="_blank" rel="noopener"
+                        class="icon-link" aria-label="View Locomind repository">↗</a>
                 </div>
 
                 <div class="card">
                     <div class="project-tag">Mobile · Dart</div>
                     <h3>Mantra Jaap App</h3>
-                    <p class="project-desc">A dedicated tracking application designed with a strong focus on intuitive
-                        UI/UX for a distraction-free daily habit monitoring experience.</p>
-                    <a href="https://github.com/DarkCoder03/mantra-jaap-tracker-app#readme" class="icon-link"
-                        aria-label="View Mantra Jaap Tracker App">↗</a>
-                </div>
-
-                <div class="card">
-                    <div class="project-tag">Mobile · Dart</div>
-                    <h3>Locomind</h3>
-                    <p class="project-desc">A robust Dart-based mobile application focused on efficient local data
-                        handling and a highly responsive frontend layout.</p>
-                    <a href="https://github.com/DarkCoder03/locomind#readme" class="icon-link"
-                        aria-label="View Locomind repository">↗</a>
+                    <p class="project-desc">A dedicated habit-tracking mobile app designed with intuitive UI/UX for a
+                        distraction-free daily practice experience.</p>
+                    <a href="https://github.com/DarkCoder03/mantra-jaap-tracker-app#readme" target="_blank"
+                        rel="noopener" class="icon-link" aria-label="View Mantra Jaap Tracker App">↗</a>
                 </div>
 
                 <!-- HORIZONTAL ADDRESS CARD -->
@@ -1060,6 +1127,34 @@
                 </div>
 
             </main>
+        </section>
+
+        <!-- ACHIEVEMENTS -->
+        <section id="achievements">
+            <h2 class="section-title">
+                <span class="section-eyebrow">Recognition &amp; Consistency</span>
+                Achievements
+            </h2>
+            <div class="achievements-grid">
+                <div class="card">
+                    <div class="achievement-num">$200 Prize</div>
+                    <h3>WorldQuant Global Competition</h3>
+                    <p class="project-desc">Awarded a $200 cash prize among 16,000+ global participants for developing
+                        high-performing predictive alpha models.</p>
+                </div>
+                <div class="card">
+                    <div class="achievement-num">1st Place</div>
+                    <h3>Hackathon Winner</h3>
+                    <p class="project-desc">Secured 1st place in a competitive hackathon by rapidly designing,
+                        prototyping, and shipping Cure-Cub.</p>
+                </div>
+                <div class="card">
+                    <div class="achievement-num">140+ DSA</div>
+                    <h3>LeetCode Problem Solving</h3>
+                    <p class="project-desc">Solved 140+ Data Structures &amp; Algorithms problems with 120+ active days
+                        of consistent daily practice.</p>
+                </div>
+            </div>
         </section>
 
         <!-- EXPERIENCE -->
@@ -1083,12 +1178,11 @@
                             </svg>
                             Udaipur, Rajasthan, India · On-site
                         </div>
-                        <p>Leading visual design initiatives for technical events. Collaborating directly with the core
-                            development team to create engaging UI mockups and promotional assets, ensuring brand
-                            consistency across all club platforms.</p>
+                        <p>Collaborating with the core engineering team to deliver interactive Figma prototypes and
+                            visual design systems across 5+ college technical events.</p>
                         <ul class="highlight-list">
-                            <li>Built a unified visual identity across event branding and digital platforms.</li>
-                            <li>Delivered UI mockups that shaped the club's web presence.</li>
+                            <li>Bridged design specs with frontend implementation for club web platforms.</li>
+                            <li>Led brand consistency and digital visual identity across 5+ technical events.</li>
                         </ul>
                     </div>
                 </div>
@@ -1098,12 +1192,12 @@
                     <div>
                         <h3>Research Consultant <span class="badge">Part-time · Remote</span></h3>
                         <div class="subtitle">WorldQuant</div>
-                        <p>Analyzed vast financial datasets to develop and backtest predictive alpha models. Leveraged
-                            data science methodologies to enhance quantitative research strategies and optimize
-                            algorithmic performance.</p>
+                        <p>Developed and backtested 600+ predictive alpha models using WorldQuant's Fast Expression
+                            language on large-scale financial datasets.</p>
                         <ul class="highlight-list">
-                            <li>Designed and backtested predictive alpha models on large datasets.</li>
-                            <li>Applied data science methods to sharpen quantitative strategies.</li>
+                            <li>Optimized Sharpe ratio and turnover for quantitative trading strategies.</li>
+                            <li>Applied statistical validation and structured data filtering to improve signal stability
+                                and reduce overfitting.</li>
                         </ul>
                     </div>
                 </div>
@@ -1113,11 +1207,11 @@
                     <div>
                         <h3>UI Designer <span class="badge">Full-time · On-site</span></h3>
                         <div class="subtitle">Modern Tech Creation</div>
-                        <p>Designed modern UI layouts, responsive interfaces and reusable component libraries, elevating
-                            the overall user experience across web applications.</p>
+                        <p>Delivered responsive web interfaces across 4+ client projects in Figma, focusing on visual
+                            hierarchy, accessibility, and clean user flows.</p>
                         <ul class="highlight-list">
-                            <li>Shipped responsive, accessible interfaces from concept to handoff.</li>
-                            <li>Created a reusable component system for faster, consistent builds.</li>
+                            <li>Customized reusable Figma component libraries to standardize UI patterns.</li>
+                            <li>Accelerated frontend developer handoff with clean, consistent design specs.</li>
                         </ul>
                     </div>
                 </div>
@@ -1137,13 +1231,14 @@
                     <div class="timeline-date">Sep 2023 — Apr 2027</div>
                     <div>
                         <h3>College of Technology and Engineering (CTAE)</h3>
-                        <div class="subtitle">Bachelor of Technology - BTech, Artificial Intelligence</div>
-                        <span class="grade">Grade: A </span>
+                        <div class="subtitle">B.Tech in Computer Science Engineering (AI &amp; DS)</div>
+                        <span class="grade">Grade: A</span>
                         <p>Core focus on machine learning algorithms, database management, and data structures. Actively
-                            building and deploying web applications to bridge theoretical concepts with real-world
+                            building and deploying web and mobile applications to bridge theory with real-world
                             engineering.</p>
                         <ul class="highlight-list">
-                            <li>Coursework: Machine Learning, DBMS, Data Structures &amp; Algorithms.</li>
+                            <li>Coursework: Data Structures &amp; Algorithms, DBMS, Operating Systems, OOPS, Computer
+                                Networks.</li>
                             <li>Active member of the college coding &amp; design community.</li>
                         </ul>
                     </div>
@@ -1153,7 +1248,7 @@
                     <div class="timeline-date">Jun 2021 — Mar 2023</div>
                     <div>
                         <h3>Dharichhana Kunwari (D.K.) College, Dumraon</h3>
-                        <div class="subtitle">Intermediate</div>
+                        <div class="subtitle">Higher Senior Secondary Education (Class XII)</div>
                         <span class="grade">Grade: A</span>
                         <p>Specialized in Physics, Chemistry, and Mathematics at DK College Dumraon. Built a rigorous
                             foundation in logical reasoning and analytical problem-solving prior to pursuing
@@ -1240,6 +1335,8 @@
     <script>
         (function () {
             const toggleBtn = document.getElementById('themeToggle');
+            const menuBtn = document.getElementById('menuToggle');
+            const navLinks = document.getElementById('navLinks');
             const body = document.body;
             const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
             const savedTheme = localStorage.getItem('theme');
@@ -1247,10 +1344,24 @@
             if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
                 body.classList.add('light-mode');
             }
+
             toggleBtn.addEventListener('click', () => {
                 body.classList.toggle('light-mode');
                 localStorage.setItem('theme', body.classList.contains('light-mode') ? 'light' : 'dark');
             });
+
+            menuBtn.addEventListener('click', () => {
+                const isOpen = navLinks.classList.toggle('open');
+                menuBtn.setAttribute('aria-expanded', isOpen);
+            });
+
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('open');
+                    menuBtn.setAttribute('aria-expanded', 'false');
+                });
+            });
+
             document.getElementById('year').textContent = new Date().getFullYear();
         })();
     </script>
