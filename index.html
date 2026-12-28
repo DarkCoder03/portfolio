@@ -24,6 +24,7 @@
            CORE VARIABLES
            ==================== */
         :root {
+            color-scheme: dark;
             --bg-color: #050505;
             --surface: #111111;
             --surface-hover: #161616;
@@ -39,7 +40,7 @@
 
             --radius: 16px;
             --radius-sm: 10px;
-            --transition: all 0.25s ease;
+            --transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 
             --space-xs: 8px;
             --space-sm: 16px;
@@ -48,6 +49,7 @@
         }
 
         body.light-mode {
+            color-scheme: light;
             --bg-color: #f7f7f7;
             --surface: #ffffff;
             --surface-hover: #fcfcfc;
@@ -56,6 +58,25 @@
             --border-color: rgba(0, 0, 0, 0.08);
             --border-hover: rgba(0, 0, 0, 0.2);
             --spotlight-color: rgba(var(--accent-rgb), 0.06);
+        }
+
+        /* ====================
+           GPU-ACCELERATED VIEW TRANSITION (ColorOS-style Fluid Reveal)
+           Zero DOM cloning — ultra-light on mobile & low-end laptops
+           ==================== */
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation: none;
+            mix-blend-mode: normal;
+        }
+
+        ::view-transition-old(root) {
+            z-index: 1;
+        }
+
+        ::view-transition-new(root) {
+            z-index: 99999;
+            will-change: clip-path;
         }
 
         * {
@@ -75,9 +96,14 @@
             padding: var(--space-lg) var(--space-md) 60px;
             min-height: 100vh;
             overflow-x: hidden;
-            transition: background-color 0.3s ease, color 0.3s ease;
             -webkit-font-smoothing: antialiased;
             position: relative;
+        }
+
+        /* Lightweight fallback transition for browsers without View Transitions API */
+        body.theme-fallback {
+            transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         body::before {
@@ -135,7 +161,8 @@
             background: linear-gradient(90deg, var(--accent), #ff6b7a);
             box-shadow: 0 0 10px var(--accent-glow);
             z-index: 9999;
-            transition: width 0.05s linear;
+            transform-origin: left;
+            will-change: width;
         }
 
         .container {
@@ -157,9 +184,10 @@
            ==================== */
         .reveal {
             opacity: 0;
-            transform: translateY(22px);
-            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(20px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
         }
 
         .reveal.visible {
@@ -245,17 +273,17 @@
             border-radius: 50px;
             border: 1px solid var(--border-color);
             margin-bottom: var(--space-lg);
-            background: rgba(17, 17, 17, 0.55);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            background: rgba(16, 16, 16, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
             font-family: 'Inter', sans-serif;
             flex-wrap: wrap;
         }
 
         body.light-mode nav {
-            background: rgba(255, 255, 255, 0.65);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
         }
 
         .logo {
@@ -335,6 +363,8 @@
             cursor: pointer;
             transition: var(--transition);
             flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
         }
 
         .menu-toggle {
@@ -348,6 +378,10 @@
             box-shadow: 0 0 20px var(--accent-glow);
         }
 
+        .theme-toggle:active {
+            transform: scale(0.92);
+        }
+
         .theme-toggle svg,
         .menu-toggle svg {
             width: 18px;
@@ -357,6 +391,11 @@
             stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .theme-toggle.is-switching svg {
+            transform: rotate(360deg) scale(0.8);
         }
 
         .light-icon {
@@ -451,7 +490,7 @@
             overflow: hidden;
             isolation: isolate;
             z-index: 0;
-            transition: transform 0.2s ease, color 0.3s ease, border-color 0.3s ease;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease, border-color 0.3s ease;
         }
 
         .btn>* {
@@ -470,7 +509,7 @@
             border-radius: 50%;
             background: var(--accent);
             z-index: -1;
-            transition: transform 0.8s ease-in-out;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .btn:hover {
@@ -537,6 +576,7 @@
             display: flex;
             width: max-content;
             animation: scroll 28s linear infinite;
+            will-change: transform;
         }
 
         .marquee:hover .marquee-track {
@@ -564,11 +604,11 @@
 
         @keyframes scroll {
             from {
-                transform: translateX(0);
+                transform: translate3d(0, 0, 0);
             }
 
             to {
-                transform: translateX(-50%);
+                transform: translate3d(-50%, 0, 0);
             }
         }
 
@@ -595,7 +635,7 @@
             border: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease;
             position: relative;
             overflow: hidden;
         }
@@ -681,7 +721,7 @@
             font-size: 1.2rem;
             margin-top: auto;
             align-self: flex-end;
-            transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
         }
 
         .icon-link:hover {
@@ -702,7 +742,7 @@
         .tech-stack i {
             font-size: 2.6rem;
             cursor: pointer;
-            transition: transform 0.2s ease, filter 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
             filter: grayscale(100%) opacity(0.45);
         }
 
@@ -751,43 +791,6 @@
             align-items: flex-start;
             gap: 12px;
             margin-bottom: 24px;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.22);
-            backdrop-filter: blur(8px);
-            padding: 6px 12px;
-            border-radius: 50px;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #ffffff;
-        }
-
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #4ade80;
-            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-            }
-
-            70% {
-                box-shadow: 0 0 0 8px rgba(74, 222, 128, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
-            }
         }
 
         .address-card-content {
@@ -1033,35 +1036,55 @@
         .cmd-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.65);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            display: none;
+            background: rgba(0, 0, 0, 0.62);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
             align-items: flex-start;
             justify-content: center;
-            padding-top: 14vh;
+            padding-top: 12vh;
             z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
         }
 
         .cmd-backdrop.open {
-            display: flex;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
         }
 
         .cmd-modal {
-            width: min(560px, 92vw);
+            width: min(600px, 92vw);
             background: var(--surface);
             border: 1px solid var(--border-hover);
             border-radius: var(--radius);
-            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
             overflow: hidden;
+            transform: translateY(-10px) scale(0.985);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .cmd-backdrop.open .cmd-modal {
+            transform: translateY(0) scale(1);
         }
 
         .cmd-input-wrap {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 16px 20px;
+            padding: 15px 18px;
             border-bottom: 1px solid var(--border-color);
+            background: var(--surface-hover);
+        }
+
+        .cmd-search-icon {
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
         }
 
         .cmd-input-wrap input {
@@ -1070,48 +1093,125 @@
             border: none;
             color: var(--text-primary);
             font-family: 'Inter', sans-serif;
-            font-size: 1rem;
+            font-size: 0.98rem;
             outline: none;
+        }
+
+        .cmd-input-wrap input::placeholder {
+            color: var(--text-secondary);
         }
 
         .cmd-input-wrap kbd {
             font-family: 'Space Grotesk', sans-serif;
             font-size: 0.72rem;
             color: var(--text-secondary);
+            background: var(--surface);
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            padding: 3px 7px;
+            padding: 3px 8px;
         }
 
         .cmd-list {
             list-style: none;
-            max-height: 320px;
+            max-height: 360px;
             overflow-y: auto;
             padding: 8px;
+        }
+
+        .cmd-group-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            padding: 10px 12px 6px;
+            user-select: none;
         }
 
         .cmd-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 14px;
+            gap: 12px;
+            padding: 11px 12px;
             border-radius: var(--radius-sm);
-            color: var(--text-secondary);
+            color: var(--text-primary);
             cursor: pointer;
-            font-size: 0.95rem;
-            transition: background 0.15s ease, color 0.15s ease;
+            font-size: 0.94rem;
+            border: 1px solid transparent;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .cmd-item-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .cmd-item-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: rgba(var(--accent-rgb), 0.1);
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
         }
 
         .cmd-item.active,
         .cmd-item:hover {
-            background: rgba(var(--accent-rgb), 0.14);
+            background: rgba(var(--accent-rgb), 0.12);
+            border-color: rgba(var(--accent-rgb), 0.35);
             color: var(--text-primary);
         }
 
         .cmd-item span.cmd-hint {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.76rem;
             color: var(--text-secondary);
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .cmd-empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .cmd-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 18px;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface-hover);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+
+        .cmd-footer-keys {
+            display: flex;
+            gap: 12px;
+        }
+
+        .cmd-footer kbd {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 1px 5px;
+            margin-right: 4px;
+            color: var(--text-primary);
         }
 
         /* ====================
@@ -1133,7 +1233,7 @@
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 20px var(--accent-glow);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 10001;
         }
 
@@ -1199,7 +1299,8 @@
                 padding: var(--space-md);
             }
 
-            .cmd-trigger {
+            .cmd-trigger,
+            .cmd-footer {
                 display: none;
             }
         }
@@ -1627,10 +1728,21 @@
     <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Command palette">
         <div class="cmd-modal">
             <div class="cmd-input-wrap">
-                <input type="text" id="cmdInput" placeholder="Type a command or jump to section..." autocomplete="off">
+                <svg class="cmd-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="cmdInput" placeholder="Search sections, actions, or links..." autocomplete="off">
                 <kbd>ESC</kbd>
             </div>
             <ul class="cmd-list" id="cmdList"></ul>
+            <div class="cmd-footer">
+                <span>Quick Command Palette</span>
+                <div class="cmd-footer-keys">
+                    <span><kbd>↑↓</kbd>navigate</span>
+                    <span><kbd>↵</kbd>run</span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1646,17 +1758,99 @@
             const toastEl = document.getElementById('toast');
             const EMAIL = 'anuplynn88@gmail.com';
 
-            // 1. Theme toggle
+            // 1. Native GPU View Transitions API (ColorOS-style silky circular iris)
+            // Zero DOM cloning — super smooth on mobile & low-end laptops
             const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
                 body.classList.add('light-mode');
             }
-            function toggleTheme() {
-                body.classList.toggle('light-mode');
-                localStorage.setItem('theme', body.classList.contains('light-mode') ? 'light' : 'dark');
+
+            let isThemeTransitioning = false;
+
+            function applyThemeState(targetIsLight) {
+                body.classList.toggle('light-mode', targetIsLight);
+                localStorage.setItem('theme', targetIsLight ? 'light' : 'dark');
             }
-            toggleBtn.addEventListener('click', toggleTheme);
+
+            function spinToggleIcon() {
+                toggleBtn.classList.remove('is-switching');
+                void toggleBtn.offsetWidth;
+                toggleBtn.classList.add('is-switching');
+                setTimeout(() => toggleBtn.classList.remove('is-switching'), 460);
+            }
+
+            function toggleTheme(sourceElOrEvent) {
+                const willBeLight = !body.classList.contains('light-mode');
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (reducedMotion || isThemeTransitioning) {
+                    applyThemeState(willBeLight);
+                    return;
+                }
+
+                // Get exact click or button center coordinates
+                let x = window.innerWidth - 60;
+                let y = 46;
+                if (sourceElOrEvent && typeof sourceElOrEvent.clientX === 'number' && sourceElOrEvent.clientX > 0) {
+                    x = sourceElOrEvent.clientX;
+                    y = sourceElOrEvent.clientY;
+                } else if (sourceElOrEvent && typeof sourceElOrEvent.getBoundingClientRect === 'function') {
+                    const rect = sourceElOrEvent.getBoundingClientRect();
+                    if (rect.width > 0) {
+                        x = rect.left + rect.width / 2;
+                        y = rect.top + rect.height / 2;
+                    }
+                } else if (toggleBtn) {
+                    const rect = toggleBtn.getBoundingClientRect();
+                    if (rect.width > 0) {
+                        x = rect.left + rect.width / 2;
+                        y = rect.top + rect.height / 2;
+                    }
+                }
+
+                const endRadius = Math.hypot(
+                    Math.max(x, window.innerWidth - x),
+                    Math.max(y, window.innerHeight - y)
+                );
+
+                spinToggleIcon();
+
+                // Native GPU View Transitions API
+                if (typeof document.startViewTransition === 'function') {
+                    isThemeTransitioning = true;
+                    const transition = document.startViewTransition(() => {
+                        applyThemeState(willBeLight);
+                    });
+
+                    transition.ready.then(() => {
+                        document.documentElement.animate(
+                            {
+                                clipPath: [
+                                    `circle(0px at ${x}px ${y}px)`,
+                                    `circle(${endRadius}px at ${x}px ${y}px)`
+                                ]
+                            },
+                            {
+                                duration: 540,
+                                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                                pseudoElement: '::view-transition-new(root)'
+                            }
+                        );
+                    }).finally(() => {
+                        transition.finished.finally(() => {
+                            isThemeTransitioning = false;
+                        });
+                    });
+                } else {
+                    // Ultra-light fallback for older browsers
+                    body.classList.add('theme-fallback');
+                    applyThemeState(willBeLight);
+                    setTimeout(() => body.classList.remove('theme-fallback'), 400);
+                }
+            }
+
+            toggleBtn.addEventListener('click', (e) => toggleTheme(e));
 
             // 2. Mobile menu
             menuBtn.addEventListener('click', () => {
@@ -1689,23 +1883,32 @@
             }
             document.getElementById('copyEmailBtn').addEventListener('click', copyEmail);
 
-            // 4. Top scroll progress bar
+            // 4. Top scroll progress bar (passive & rAF throttled)
             const progressBar = document.getElementById('scrollProgress');
+            let scrollTicking = false;
             window.addEventListener('scroll', () => {
-                const scrollTop = window.scrollY;
-                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-                const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-                progressBar.style.width = `${pct}%`;
+                if (!scrollTicking) {
+                    requestAnimationFrame(() => {
+                        const scrollTop = window.scrollY;
+                        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                        progressBar.style.width = `${pct}%`;
+                        scrollTicking = false;
+                    });
+                    scrollTicking = true;
+                }
             }, { passive: true });
 
-            // 5. Mouse-tracking spotlight on cards
-            document.querySelectorAll('.card').forEach(card => {
-                card.addEventListener('mousemove', e => {
-                    const rect = card.getBoundingClientRect();
-                    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            // 5. Mouse-tracking spotlight on cards (desktop only for low-end mobile smoothness)
+            if (window.matchMedia('(hover: hover)').matches) {
+                document.querySelectorAll('.card').forEach(card => {
+                    card.addEventListener('mousemove', e => {
+                        const rect = card.getBoundingClientRect();
+                        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                    }, { passive: true });
                 });
-            });
+            }
 
             // 6. Live IST Clock
             const clockEl = document.getElementById('istClock');
@@ -1727,12 +1930,12 @@
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach((entry, idx) => {
                     if (entry.isIntersecting) {
-                        entry.target.style.transitionDelay = `${(idx % 4) * 60}ms`;
+                        entry.target.style.transitionDelay = `${(idx % 4) * 50}ms`;
                         entry.target.classList.add('visible');
                         observer.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.12 });
+            }, { threshold: 0.1 });
             revealEls.forEach(el => observer.observe(el));
 
             // 8. Command Palette (Ctrl+K / Cmd+K)
@@ -1742,33 +1945,67 @@
             const cmdTrigger = document.getElementById('cmdTrigger');
 
             const commands = [
-                { label: 'Jump to Projects & Stack', hint: '#work', action: () => location.hash = '#work' },
-                { label: 'Jump to Achievements', hint: '#achievements', action: () => location.hash = '#achievements' },
-                { label: 'Jump to Experience', hint: '#experience', action: () => location.hash = '#experience' },
-                { label: 'Jump to Education', hint: '#education', action: () => location.hash = '#education' },
-                { label: 'Jump to Contact', hint: '#contact', action: () => location.hash = '#contact' },
-                { label: 'Copy Email Address', hint: EMAIL, action: copyEmail },
-                { label: 'Toggle Dark / Light Theme', hint: 'Theme', action: toggleTheme },
-                { label: 'Open GitHub Profile', hint: 'External', action: () => window.open('https://github.com/DarkCoder03', '_blank', 'noopener') },
-                { label: 'Open Behance Portfolio', hint: 'External', action: () => window.open('https://www.behance.net/anupnarayanojha', '_blank', 'noopener') },
-                { label: 'Open LinkedIn Profile', hint: 'External', action: () => window.open('https://www.linkedin.com/in/anupnarayanojha/', '_blank', 'noopener') }
+                { group: 'Navigation', icon: '⌘', label: 'Jump to Projects & Stack', hint: '#work', action: () => location.hash = '#work' },
+                { group: 'Navigation', icon: '★', label: 'Jump to Achievements', hint: '#achievements', action: () => location.hash = '#achievements' },
+                { group: 'Navigation', icon: '◔', label: 'Jump to Experience', hint: '#experience', action: () => location.hash = '#experience' },
+                { group: 'Navigation', icon: '◈', label: 'Jump to Education', hint: '#education', action: () => location.hash = '#education' },
+                { group: 'Navigation', icon: '✉', label: 'Jump to Contact', hint: '#contact', action: () => location.hash = '#contact' },
+                { group: 'Actions', icon: '⧉', label: 'Copy Email Address', hint: EMAIL, action: copyEmail },
+                { group: 'Actions', icon: '◐', label: 'Toggle Dark / Light Theme', hint: 'Iris Reveal', action: (rowEl) => toggleTheme(rowEl || toggleBtn) },
+                { group: 'Links', icon: '↗', label: 'Open GitHub Profile', hint: 'GitHub', action: () => window.open('https://github.com/DarkCoder03', '_blank', 'noopener') },
+                { group: 'Links', icon: '↗', label: 'Open Behance Portfolio', hint: 'Behance', action: () => window.open('https://www.behance.net/anupnarayanojha', '_blank', 'noopener') },
+                { group: 'Links', icon: '↗', label: 'Open LinkedIn Profile', hint: 'LinkedIn', action: () => window.open('https://www.linkedin.com/in/anupnarayanojha/', '_blank', 'noopener') }
             ];
 
             let filtered = [...commands];
             let activeIdx = 0;
 
+            function executeCommand(cmd, rowEl) {
+                closePalette();
+                cmd.action(rowEl);
+            }
+
             function renderCommands() {
                 cmdList.innerHTML = '';
+                if (!filtered.length) {
+                    cmdList.innerHTML = '<li class="cmd-empty">No matching command found.</li>';
+                    return;
+                }
+
+                let lastGroup = '';
                 filtered.forEach((cmd, idx) => {
+                    if (cmd.group !== lastGroup) {
+                        lastGroup = cmd.group;
+                        const header = document.createElement('li');
+                        header.className = 'cmd-group-label';
+                        header.textContent = cmd.group;
+                        cmdList.appendChild(header);
+                    }
+
                     const li = document.createElement('li');
                     li.className = `cmd-item${idx === activeIdx ? ' active' : ''}`;
-                    li.innerHTML = `<span>${cmd.label}</span><span class="cmd-hint">${cmd.hint}</span>`;
-                    li.addEventListener('click', () => {
-                        cmd.action();
-                        closePalette();
+                    li.innerHTML = `
+                        <div class="cmd-item-left">
+                            <span class="cmd-item-icon" aria-hidden="true">${cmd.icon}</span>
+                            <span>${cmd.label}</span>
+                        </div>
+                        <span class="cmd-hint">${cmd.hint}</span>
+                    `;
+                    li.addEventListener('mouseenter', () => {
+                        activeIdx = idx;
+                        syncActiveRow();
                     });
+                    li.addEventListener('click', () => executeCommand(cmd, li));
                     cmdList.appendChild(li);
                 });
+            }
+
+            function syncActiveRow() {
+                const items = cmdList.querySelectorAll('.cmd-item');
+                items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+                if (items[activeIdx]) {
+                    items[activeIdx].scrollIntoView({ block: 'nearest' });
+                }
             }
 
             function openPalette() {
@@ -1777,7 +2014,7 @@
                 filtered = [...commands];
                 activeIdx = 0;
                 renderCommands();
-                cmdInput.focus();
+                setTimeout(() => cmdInput.focus(), 20);
             }
 
             function closePalette() {
@@ -1791,7 +2028,11 @@
 
             cmdInput.addEventListener('input', () => {
                 const q = cmdInput.value.trim().toLowerCase();
-                filtered = commands.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+                filtered = commands.filter(c =>
+                    c.label.toLowerCase().includes(q) ||
+                    c.hint.toLowerCase().includes(q) ||
+                    c.group.toLowerCase().includes(q)
+                );
                 activeIdx = 0;
                 renderCommands();
             });
@@ -1809,15 +2050,15 @@
                 } else if (e.key === 'ArrowDown') {
                     e.preventDefault();
                     activeIdx = (activeIdx + 1) % Math.max(filtered.length, 1);
-                    renderCommands();
+                    syncActiveRow();
                 } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
                     activeIdx = (activeIdx - 1 + Math.max(filtered.length, 1)) % Math.max(filtered.length, 1);
-                    renderCommands();
+                    syncActiveRow();
                 } else if (e.key === 'Enter' && filtered[activeIdx]) {
                     e.preventDefault();
-                    filtered[activeIdx].action();
-                    closePalette();
+                    const activeRow = cmdList.querySelectorAll('.cmd-item')[activeIdx];
+                    executeCommand(filtered[activeIdx], activeRow);
                 }
             });
 
